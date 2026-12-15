@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Las manos que oran</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#2a2433;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;justify-content:center;min-height:100vh}
+.tel{width:100%;max-width:420px;min-height:100vh;background:#f7f2ea;display:flex;flex-direction:column;position:relative}
+.bar{height:5px;background:#e6dccd}.bar i{display:block;height:100%;background:#c79a3b;width:0;transition:width .4s}
+.vid{position:relative;width:100%;height:52vh;background:#15111a;overflow:hidden}
+.vid video{width:100%;height:100%;object-fit:contain;display:block}
+.vid .som{position:absolute;inset:0;margin:auto;width:max-content;height:max-content;background:rgba(0,0,0,.72);color:#fff;border:0;border-radius:30px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer}
+.vid .som.off{display:none}
+.box{padding:14px 18px 8px;flex:1;display:flex;flex-direction:column;gap:11px}
+h1{font-size:21px;line-height:1.25;color:#2d2433;text-align:center}
+h2{font-size:17px;line-height:1.3;color:#2d2433}
+.pre{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:#c79a3b;font-weight:700}
+p.s{font-size:15px;color:#5a5060;text-align:center}
+.ops{display:flex;flex-direction:column;gap:9px;opacity:0;transform:translateY(8px);transition:all .35s;pointer-events:none}
+.ops.on{opacity:1;transform:none;pointer-events:auto}
+.op{background:#fff;border:1.5px solid #e2d6c4;border-radius:12px;padding:12px 14px;font-size:15px;text-align:left;cursor:pointer;color:#2d2433;display:flex;gap:10px;align-items:center}
+.op:active,.op:hover{border-color:#c79a3b;background:#fffaf0}
+.op span{font-size:20px}
+.btn{background:#5b3a7a;color:#fff;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;cursor:pointer;width:100%}
+.btn.ouro{background:#c79a3b}
+.mao{position:relative;width:200px;height:218px;margin:0 auto}
+.mao svg{width:100%;height:100%}
+.dedo{position:absolute;width:40px;height:40px;border-radius:50%;background:rgba(199,154,59,.25);border:2px dashed #c79a3b;cursor:pointer;transform:translate(-50%,-50%);transition:all .3s}
+.dedo.ok{background:#c79a3b;border-style:solid;box-shadow:0 0 22px 8px rgba(199,154,59,.6)}
+.res{background:#fff;border-radius:14px;padding:14px;border:1.5px solid #c79a3b}
+.res h2{color:#5b3a7a;margin-bottom:6px}
+.gar{font-size:12px;color:#6d6371;text-align:center}
+.rod{font-size:11px;color:#8a7f73;text-align:center;padding:10px 16px 16px}
+.dica{font-size:11px;color:#a69a8c;text-align:center;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="tel">
+  <div class="bar"><i id="bar"></i></div>
+  <div class="vid"><video id="v" playsinline preload="auto"></video><button class="som off" id="som">🔊 Toca para escuchar a Marcos</button></div>
+  <div id="app" style="display:flex;flex-direction:column;flex:1"></div>
+  <div class="rod">SOS en tus Dedos no reemplaza la atención médica.</div>
+</div>
+<script>
+var A={}, timers=[], v=document.getElementById('v'), som=document.getElementById('som');
+var app=document.getElementById('app'), bar=document.getElementById('bar');
+var CTA_SEG=115; /* segundo do video final em que Marcos fala o preço: o botão aparece */
+function T(f,ms){timers.push(setTimeout(f,ms))}
+function clr(){timers.forEach(clearTimeout);timers=[];v.onended=null;v.ontimeupdate=null}
+function prog(n){bar.style.width=n+'%'}
+function tocar(src,loop,mudo,fim){v.loop=!!loop;v.muted=!!mudo;v.src='videos/'+src;v.currentTime=0;
+ var p=v.play(); if(p&&p.catch)p.catch(function(){som.classList.remove('off')});
+ if(fim)v.onended=fim}
+som.onclick=function(){som.classList.add('off');v.muted=false;v.play()};
+var GESTOS={
+ sueno:{n:'El salva estudiante',t:'Ordena la respiración, aclara la mente y te ayuda a dormir mejor.',v:'revela_sueno.mp4'},
+ nervios:{n:'Salvavidas de los estados del corazón',t:'Te ayuda a traer paz a tu corazón.',v:'revela_nervios.mp4'},
+ angustia:{n:'La carga de autoconfianza',t:'Va quitando por dentro miedos y dudas.',v:'revela_angustia.mp4'},
+ fuerza:{n:'La energía vital',t:'Como ponerte una batería al final del día.',v:'revela_fuerza.mp4'}
+};
+var P=[
+ {id:'p1',antes:2,q:'¿Cuál de estas frases describe mejor tus noches?',
+  o:[['🌙','Me despierto de madrugada y ya no me vuelvo a dormir.'],['🌀','Rezo, pero la cabeza no para de dar vueltas.'],['💓','Los nervios me aceleran el corazón y no sé cómo pararlos.'],['😔','Tengo fe, pero la angustia no se va.']]},
+ {id:'p2',q:'Y durante el día, ¿qué frase se parece más a lo que vives?',
+  o:[['💔','Cuido de todos, pero nadie nota mi cansancio.'],['🧱','Todo el peso de la casa cae sobre mí.'],['🔁','Ya probé de todo y nada me dura.'],['🌧️','Me guardo todo y no se lo cuento a nadie.']]},
+ {id:'p3',q:'Si hoy tuvieras un auxilio en tus manos, ¿para qué lo usarías primero?',
+  o:[['😴','Para volver a dormir en la madrugada.','sueno'],['💓','Para calmar los nervios cuando aprietan.','nervios'],['😔','Para soltar la angustia y el miedo.','angustia'],['🔋','Para tener fuerzas durante el día.','fuerza']]},
+ {id:'p4',q:'¿Sientes que rezas y el cuerpo sigue en alerta?',
+  o:[['✅','Sí, me pasa mucho.'],['🤔','A veces, depende del día.'],['❔','Me pasa, y nunca entendí por qué.']]},
+ {id:'p5',pre:'Antes de conocer tu gesto',q:'¿Te darías 4 minutos al día para aprenderlo?',
+  o:[['✅','Sí, me los merezco.'],['🙏','Sí, si de verdad me ayuda.'],['🤔','Depende de lo que vea.']]}
+];
+function capa(){clr();prog(2);som.classList.add('off');tocar('loop.mp4',true,true);
+ app.innerHTML='<div class="box"><h1>El gesto de las manos para orar con calma, incluso en las noches difíciles</h1><p class="s">Marcos te hace 5 preguntas cortas y te dice cuál es tu gesto.</p><button class="btn ouro" onclick="perg(0)">🔊 Toca aquí para escuchar a Marcos</button></div>';
+}
+function perg(k){clr();var p=P[k];prog(10+k*14);
+ app.innerHTML='<div class="box">'+(p.pre?'<div class="pre">'+p.pre+'</div>':'')+'<h2>'+p.q+'</h2><div class="ops" id="ops">'+p.o.map(function(o,j){return '<button class="op" onclick="resp('+k+','+j+')"><span>'+o[0]+'</span>'+o[1]+'</button>'}).join('')+'</div></div>';
+ var on=function(){var e=document.getElementById('ops');if(e)e.classList.add('on')};
+ tocar(p.id+'.mp4',false,false,on); if(p.antes!=null)T(on,p.antes*1000);
+}
+function resp(k,j){A[P[k].id]=P[k].o[j]; if(k<P.length-1) perg(k+1); else analise()}
+function analise(){clr();prog(84);var tocados=0;
+ app.innerHTML='<div class="box"><div id="m" style="display:none"><h2 style="text-align:center">Toca tres dedos, uno a la vez. Mientras tocas, respira.</h2><div class="mao"><svg viewBox="0 0 230 250"><path d="M60 245 C40 200 30 170 28 140 C26 120 40 115 48 130 L62 160 L62 60 C62 45 82 45 82 60 L84 130 L88 35 C88 18 110 18 110 35 L110 128 L116 42 C116 26 138 26 138 42 L136 132 L146 70 C148 55 168 58 166 74 L156 170 C150 215 130 245 110 245 Z" fill="#f1dcc4" stroke="#c79a3b" stroke-width="2"/></svg></div><p class="s" id="cnt">0 de 3</p></div><p class="s" id="esp">Escucha a Marcos…</p></div>';
+ var pts=[[33,111],[63,50],[86,30],[110,37],[137,63]];
+ tocar('analise.mp4',false,false,function(){
+  document.getElementById('esp').style.display='none';document.getElementById('m').style.display='block';var mao=document.querySelector('.mao');
+  pts.forEach(function(p){var d=document.createElement('div');d.className='dedo';d.style.left=p[0]+'px';d.style.top=p[1]+'px';
+   d.onclick=function(){if(d.classList.contains('ok'))return;d.classList.add('ok');tocados++;document.getElementById('cnt').textContent=tocados+' de 3 · respira…';if(tocados==3)T(revela,1500)};mao.appendChild(d)});
+ });
+}
+function revela(){clr();prog(92);var g=GESTOS[(A.p3&&A.p3[2])||'sueno'];
+ app.innerHTML='<div class="box"><div class="ops" id="ops"><div class="res"><div class="pre">Tu primer auxilio</div><h2>'+g.n+'</h2><p style="font-size:15px;color:#4a4050">'+g.t+'</p><p style="font-size:13px;color:#8a7f73;margin-top:6px">Es uno de los 11 primeros auxilios de <b>SOS en tus Dedos</b>.</p></div><button class="btn ouro" onclick="final()">Ver los 11 primeros auxilios 🙏</button></div></div>';
+ var on=function(){var e=document.getElementById('ops');if(e)e.classList.add('on')};
+ tocar(g.v,false,false,on); T(on,9000);
+}
+function final(){clr();prog(100);
+ app.innerHTML='<div class="box"><button class="btn ouro" id="cta" style="display:none" onclick="checkout()">Quiero mis 11 primeros auxilios 🙏</button><p class="gar">Pago único. Haz tus gestos durante 7 días: si no es para ti, te devuelvo todo, sin preguntas.</p></div>';
+ var mostra=function(){var b=document.getElementById('cta');if(b)b.style.display='block'};
+ tocar('final.mp4',false,false,mostra);
+ v.ontimeupdate=function(){if(v.currentTime>=CTA_SEG)mostra()};
+}
+var CHECKOUT='https://pay.cakto.com.br/36kd5bz_1463147';
+function checkout(){try{sessionStorage.setItem('mqo_gesto',JSON.stringify(A));history.replaceState(null,'','#regreso')}catch(e){}location.href=CHECKOUT+location.search}
+function regreso(){clr();tocar('regreso.mp4',false,true);som.classList.remove('off');
+ app.innerHTML='<div class="box"><h1>Espera. Tu gesto ya está elegido.</h1><p class="s">4 minutos, en tus manos, cuando reces o antes de dormir. Y 7 días para probar.</p><button class="btn ouro" onclick="revela()">Volver a mi gesto</button></div>';
+}
+if(location.hash=='#regreso'){try{A=JSON.parse(sessionStorage.getItem('mqo_gesto')||'{}')}catch(e){A={}};regreso()}else capa();
+</script>
+</body>
+</html>
